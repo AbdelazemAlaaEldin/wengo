@@ -44,8 +44,21 @@ export async function createApp(options = {}) {
     next();
   });
 
-  app.get('/health', (req, res) => {
-    res.json({ ok: true, dataSource: repo.mode, model: client.model, dryRun: client.dryRun });
+  app.get('/health', async (req, res, next) => {
+    try {
+      const info = repo.limitInfo ? await repo.limitInfo() : null;
+      res.json({
+        ok: true,
+        dataSource: repo.mode,
+        model: client.model,
+        dryRun: client.dryRun,
+        dailyLimit: info?.limit ?? config.ai.defaultDailyLimit,
+        dailyLimitSource: info?.source ?? `default (${repo.mode} mode)`,
+        appSettingsDocs: info?.docCount ?? null,
+      });
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.use('/api/ai', createAuthMiddleware(repo), createChatRouter({

@@ -7,7 +7,7 @@
  * chat does not grow the request without limit.
  */
 
-import { searchOutingsDeclaration, showOutingCardsDeclaration } from './tools.js';
+import { searchItinerariesDeclaration, searchOutingsDeclaration, showOutingCardsDeclaration } from './tools.js';
 
 function isArabic(text) {
   return /[\u0600-\u06FF]/.test(String(text ?? ''));
@@ -93,7 +93,7 @@ export async function runAssistantTurn({
   const body = {
     systemInstruction: { parts: [{ text: buildSystemInstruction(systemPrompt, { today, userCity, language }) }] },
     contents,
-    tools: [{ functionDeclarations: [searchOutingsDeclaration, showOutingCardsDeclaration] }],
+    tools: [{ functionDeclarations: [searchOutingsDeclaration, searchItinerariesDeclaration, showOutingCardsDeclaration] }],
     generationConfig: {
       temperature: config.gemini.temperature,
       maxOutputTokens: config.gemini.maxOutputTokens,

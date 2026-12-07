@@ -5,6 +5,10 @@
  * service trusts the user id that auth layer passes in the `x-user-id` header.
  * Replace this file with the team's JWT middleware when the auth endpoints are
  * ready: everything downstream only needs `req.userId`.
+ *
+ * Until then, an id the database has never seen gets a User document on first
+ * sight (ensureUser in mongoRepository.js), so every visitor has their own
+ * chats and their own daily counter.
  */
 
 const HEX24 = /^[0-9a-f]{24}$/i;
@@ -24,7 +28,7 @@ export function createAuthMiddleware(repo) {
       req.userId = userId.toLowerCase();
 
       if (repo.mode === 'mongo') {
-        const user = await repo.findUser(req.userId);
+        const user = (await repo.findUser(req.userId)) ?? (await repo.ensureUser(req.userId));
         if (!user) {
           res.status(401).json({ error: 'unknown_user', message: 'No User document with that id.' });
           return;

@@ -70,8 +70,40 @@ export async function createMongoRepository(config) {
   const aiChats = db.collection('AIChat');
   const aiUsage = db.collection('AIUsage');
   const appSettings = db.collection('AppSettings');
+  const itineraries = db.collection('Itinerary');
+  const itinerarySteps = db.collection('ItineraryStep');
 
   const BASE_SORT = { visitorsAverageRating: -1, ratingsCount: -1, datePosted: -1 };
+
+  // The daily limit is read from AppSettings and cached for a short while, so an
+  // edit in Atlas takes effect within a minute and without a restart. The newest
+  // document that carries a usable number wins, so a second AppSettings document
+  // left in the collection cannot shadow the value the admin just set.
+  const LIMIT_CACHE_MS = 30 * 1000;
+  let limitCache = null;
+
+  async function readLimitInfo() {
+    const docCount = await appSettings.countDocuments({});
+    const docs = await appSettings
+      .find({ aiDailyMessageLimit: { $exists: true } })
+      .sort({ _id: -1 })
+      .limit(10)
+      .toArray();
+    const found = docs
+      .map((doc) => ({ id: String(doc._id), value: Number(doc.aiDailyMessageLimit) }))
+      .find((entry) => Number.isFinite(entry.value) && entry.value > 0);
+    if (!found) {
+      return { limit: config.ai.defaultDailyLimit, source: 'AI_DEFAULT_DAILY_LIMIT', docCount };
+    }
+    return { limit: found.value, source: `AppSettings ${found.id}`, docCount };
+  }
+
+  async function currentLimitInfo() {
+    if (!limitCache || Date.now() - limitCache.at > LIMIT_CACHE_MS) {
+      limitCache = { at: Date.now(), info: await readLimitInfo() };
+    }
+    return limitCache.info;
+  }
 
   async function findCity(cityName) {
     const exact = new RegExp(`^${escapeRegex(cityName)}$`, 'i');
@@ -99,6 +131,33 @@ export async function createMongoRepository(config) {
 
     async findUser(userId) {
       return users.findOne(idFilter('userId', userId));
+    },
+
+    // A User document for a visitor the database has not seen yet, created on
+    // first sight. Idempotent: the filter is the _id, so a second call returns
+    // the same document and two requests at the same moment cannot create two.
+    // The seeded test user is untouched because findUser finds it first.
+    async ensureUser(userId) {
+      const objectId = asObjectId(userId);
+      if (!objectId) return null;
+      return users.findOneAndUpdate(
+        { _id: objectId },
+        {
+          $setOnInsert: {
+            username: `guest_${String(userId)}`,
+            email: `${String(userId)}@guest.wengo.local`,
+            passwordHash: '',
+            googleId: '',
+            name: 'Guest',
+            language: 'EN',
+            cityId: null,
+            profilePhoto: '',
+            emailVerified: false,
+            createdAt: new Date(),
+          },
+        },
+        { upsert: true, returnDocument: 'after' },
+      );
     },
 
     // The city as { nameEn, nameAr, name }: the caller picks the language.
@@ -169,10 +228,85 @@ export async function createMongoRepository(config) {
       return new Map(docs.map((doc) => [String(doc.postId), doc.url]));
     },
 
+    /**
+     * The full-day itineraries: one Itinerary document plus its ItineraryStep
+     * rows in stepOrder. This is a different thing from an outing post: an
+     * outing is one place, an itinerary is a whole day with stops.
+     *
+     * Itinerary carries a single title (no titleEn/titleAr) and a step carries a
+     * single placeName/description, exactly as the Data Dictionary has them, so
+     * the text is returned as stored and never translated.
+     */
+    async searchItineraries(filters = {}) {
+      const limit = filters.limit ?? 3;
+      const query = {};
+
+      if (filters.cityName) {
+        const city = await findCity(filters.cityName);
+        if (!city) return [];
+        query.cityId = { $in: idValues(city.cityId ?? city._id) };
+      }
+      if (typeof filters.maxTotalCost === 'number') query.totalCost = { $lte: filters.maxTotalCost };
+
+      if (filters.keyword) {
+        // A keyword may name the plan ("sea day") or one of its stops ("citadel"),
+        // so the steps are searched too and their plans are added to the match.
+        const pattern = new RegExp(escapeRegex(filters.keyword), 'i');
+        const stepHits = await itinerarySteps
+          .find({ $or: [{ placeName: pattern }, { description: pattern }] }, { projection: { itineraryId: 1 } })
+          .limit(500)
+          .toArray();
+        const planIds = [...new Set(stepHits.map((doc) => String(doc.itineraryId)))];
+        const idOptions = planIds.flatMap((id) => idValues(id));
+        query.$or = idOptions.length
+          ? [{ title: pattern }, { itineraryId: { $in: idOptions } }]
+          : [{ title: pattern }];
+      }
+
+      const docs = await itineraries.find(query).sort({ datePosted: -1 }).limit(limit).toArray();
+      if (docs.length === 0) return [];
+
+      const planIds = docs.map((doc) => String(doc.itineraryId ?? doc._id));
+      const steps = await itinerarySteps
+        .find({ itineraryId: { $in: planIds.flatMap((id) => idValues(id)) } })
+        .sort({ stepOrder: 1 })
+        .toArray();
+
+      const byPlan = new Map();
+      for (const step of steps) {
+        const key = String(step.itineraryId);
+        if (!byPlan.has(key)) byPlan.set(key, []);
+        byPlan.get(key).push({
+          stepOrder: step.stepOrder,
+          placeName: step.placeName,
+          visitTime: step.visitTime,
+          cost: step.cost,
+          description: step.description,
+        });
+      }
+
+      return docs.map((doc) => {
+        const itineraryId = String(doc.itineraryId ?? doc._id);
+        return {
+          itineraryId,
+          title: doc.title,
+          cityId: String(doc.cityId),
+          totalCost: doc.totalCost,
+          datePosted: doc.datePosted,
+          steps: byPlan.get(itineraryId) ?? [],
+        };
+      });
+    },
+
     async getDailyLimit() {
-      const settings = await appSettings.findOne({});
-      const limit = Number(settings?.aiDailyMessageLimit);
-      return Number.isFinite(limit) && limit > 0 ? limit : config.ai.defaultDailyLimit;
+      const info = await currentLimitInfo();
+      return info.limit;
+    },
+
+    // The limit the assistant is using right now, read fresh. /health reports
+    // it, so an Atlas edit can be confirmed in one click.
+    limitInfo() {
+      return readLimitInfo();
     },
 
     async getUsage(userId, dayKey) {

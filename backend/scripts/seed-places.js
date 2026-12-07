@@ -51,6 +51,18 @@ const posts = data.outingPosts ?? [];
 const costItems = data.costItems ?? [];
 const photos = data.photos ?? [];
 
+// The itineraries live in their own file (20 plans and their 50 steps, from the
+// Itinerary and ItineraryStep test workbooks). Pass --itineraries to point at
+// another one; without the file the run only loads places.
+const itinerariesFile = argValue('--itineraries')
+  || process.env.ITINERARIES_FILE
+  || path.join(ROOT, 'src', 'data', 'sample', 'itineraries.json');
+const itineraryData = fs.existsSync(itinerariesFile)
+  ? JSON.parse(fs.readFileSync(itinerariesFile, 'utf8'))
+  : { itineraries: [], itinerarySteps: [] };
+const plans = itineraryData.itineraries ?? [];
+const planSteps = itineraryData.itinerarySteps ?? [];
+
 /** Every id in this file is a 24-character hex string, which is what the app uses. */
 function oid(value, what) {
   const text = String(value ?? '');
@@ -127,7 +139,10 @@ console.log(`  file         : ${file}`);
 console.log(`  cities       : ${cities.length}`);
 console.log(`  outing posts : ${posts.length}`);
 console.log(`  cost items   : ${costItems.length}`);
-console.log(`  photos       : ${photoDocs.length}\n`);
+console.log(`  photos       : ${photoDocs.length}`);
+console.log(`  itineraries  : ${plans.length} (${planSteps.length} steps)`);
+console.log(`  itin. file   : ${itinerariesFile}`);
+console.log('');
 
 const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
 await client.connect();
@@ -138,6 +153,8 @@ try {
   const OutingPost = db.collection('OutingPost');
   const CostItem = db.collection('CostItem');
   const Photo = db.collection('Photo');
+  const Itinerary = db.collection('Itinerary');
+  const ItineraryStep = db.collection('ItineraryStep');
 
   // 1. cities ------------------------------------------------------------
   let cityCreated = 0;
@@ -255,16 +272,85 @@ try {
     }
   }
 
-  // 5. the indexes the AI Assistant reads through ------------------------
+  // 5. itineraries and their steps ---------------------------------------
+  if (plans.length) {
+    const planIds = plans.map((p) => p.itineraryId);
+    const existingPlans = await Itinerary
+      .find({ _id: { $in: planIds.map((id) => oid(id, 'Itinerary.itineraryId')) } }, { projection: { _id: 1 } })
+      .toArray();
+    const existingPlanSet = new Set(existingPlans.map((doc) => String(doc._id)));
+    const newPlans = planIds.filter((id) => !existingPlanSet.has(id)).length;
+    console.log(`  Itinerary: ${newPlans} new, ${planIds.length - newPlans} updated`);
+
+    const wantedSteps = new Set(planSteps.map((s) => s.stepId));
+    const existingSteps = await ItineraryStep
+      .find({ itineraryId: { $in: planIds.map((id) => oid(id, 'ItineraryStep.itineraryId')) } }, { projection: { _id: 1, stepId: 1 } })
+      .toArray();
+    const staleStepIds = existingSteps
+      .filter((doc) => !wantedSteps.has(String(doc.stepId ?? doc._id)))
+      .map((doc) => doc._id);
+    console.log(`  ItineraryStep: ${planSteps.length} to write, ${staleStepIds.length} old rows to remove`);
+
+    if (commit) {
+      for (const group of chunks(plans, 200)) {
+        await Itinerary.bulkWrite(group.map((plan) => {
+          const _id = oid(plan.itineraryId, 'Itinerary.itineraryId');
+          return {
+            replaceOne: {
+              filter: { _id },
+              replacement: {
+                _id,
+                itineraryId: plan.itineraryId,
+                authorId: oid(plan.authorId, 'Itinerary.authorId'),
+                cityId: oid(plan.cityId, 'Itinerary.cityId'),
+                title: plan.title,
+                totalCost: plan.totalCost,
+                datePosted: new Date(plan.datePosted),
+              },
+              upsert: true,
+            },
+          };
+        }));
+      }
+
+      if (staleStepIds.length) await ItineraryStep.deleteMany({ _id: { $in: staleStepIds } });
+      for (const group of chunks(planSteps, 500)) {
+        await ItineraryStep.bulkWrite(group.map((step) => {
+          const _id = oid(step.stepId, 'ItineraryStep.stepId');
+          return {
+            replaceOne: {
+              filter: { _id },
+              replacement: {
+                _id,
+                stepId: step.stepId,
+                itineraryId: oid(step.itineraryId, 'ItineraryStep.itineraryId'),
+                stepOrder: step.stepOrder,
+                placeName: step.placeName,
+                visitTime: step.visitTime,
+                cost: step.cost,
+                description: step.description,
+              },
+              upsert: true,
+            },
+          };
+        }));
+      }
+    }
+  }
+
+  // 6. the indexes the AI Assistant reads through ------------------------
   if (commit) {
     await CostItem.createIndex({ postId: 1 });
     await Photo.createIndex({ postId: 1, position: 1 });
     await OutingPost.createIndex({ cityId: 1, visitorsAverageRating: -1 });
+    await Itinerary.createIndex({ cityId: 1, datePosted: -1 });
+    await ItineraryStep.createIndex({ itineraryId: 1, stepOrder: 1 });
   }
 
   const totalCities = await City.countDocuments();
   const totalPosts = await OutingPost.countDocuments();
-  console.log(`\n  Now in MongoDB: ${totalCities} cities, ${totalPosts} outings`);
+  const totalPlans = await Itinerary.countDocuments();
+  console.log(`\n  Now in MongoDB: ${totalCities} cities, ${totalPosts} outings, ${totalPlans} itineraries`);
   console.log(commit ? '  Done. Written to MongoDB.\n' : '\n  Dry run finished. Run again with --commit to write.\n');
 } finally {
   await client.close();

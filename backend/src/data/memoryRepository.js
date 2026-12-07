@@ -17,6 +17,9 @@ function readSample(name) {
 export async function createMemoryRepository(config) {
   const outings = readSample('outings.json');
   const cities = readSample('cities.json');
+  const sampleItineraries = readSample('itineraries.json');
+  const plans = sampleItineraries.itineraries ?? [];
+  const planSteps = sampleItineraries.itinerarySteps ?? [];
 
   const cityIdByName = new Map();
   for (const city of cities) {
@@ -72,12 +75,21 @@ export async function createMemoryRepository(config) {
       return null;
     },
 
+    // The MongoDB source creates a guest User on first sight. Nothing to create
+    // here, but the method exists so the middleware can call it either way.
+    async ensureUser() {
+      return null;
+    },
+
     async cityNamesById() {
       return new Map(cityById);
     },
 
     async searchOutings(filters = {}) {
       const cityId = filters.cityName ? cityIdByName.get(filters.cityName) : null;
+      // The bundled sample covers two governorates. A city it does not carry must
+      // come back empty, never fall through to every outing in the file.
+      if (filters.cityName && !cityId) return [];
       const keyword = filters.keyword?.toLowerCase() ?? null;
 
       const rows = outings.filter((post) => {
@@ -105,6 +117,51 @@ export async function createMemoryRepository(config) {
       return rows.slice(0, filters.limit ?? 5);
     },
 
+    async searchItineraries(filters = {}) {
+      const cityId = filters.cityName ? cityIdByName.get(filters.cityName) : null;
+      if (filters.cityName && !cityId) return [];
+      const keyword = filters.keyword?.toLowerCase() ?? null;
+
+      const stepsFor = new Map();
+      for (const step of planSteps) {
+        const key = String(step.itineraryId);
+        if (!stepsFor.has(key)) stepsFor.set(key, []);
+        stepsFor.get(key).push(step);
+      }
+
+      const rows = plans.filter((plan) => {
+        if (cityId && String(plan.cityId) !== String(cityId)) return false;
+        if (typeof filters.maxTotalCost === 'number' && plan.totalCost > filters.maxTotalCost) return false;
+        if (keyword) {
+          const steps = stepsFor.get(String(plan.itineraryId)) ?? [];
+          const inPlan = String(plan.title ?? '').toLowerCase().includes(keyword);
+          const inSteps = steps.some((step) => ['placeName', 'description']
+            .some((field) => typeof step[field] === 'string' && step[field].toLowerCase().includes(keyword)));
+          if (!inPlan && !inSteps) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => new Date(b.datePosted) - new Date(a.datePosted));
+
+      return rows.slice(0, filters.limit ?? 3).map((plan) => ({
+        itineraryId: String(plan.itineraryId),
+        title: plan.title,
+        cityId: String(plan.cityId),
+        totalCost: plan.totalCost,
+        datePosted: plan.datePosted,
+        steps: [...(stepsFor.get(String(plan.itineraryId)) ?? [])]
+          .sort((a, b) => a.stepOrder - b.stepOrder)
+          .map((step) => ({
+            stepOrder: step.stepOrder,
+            placeName: step.placeName,
+            visitTime: step.visitTime,
+            cost: step.cost,
+            description: step.description,
+          })),
+      }));
+    },
+
     // The bundled sample has no Photo documents, so cards come back with a null
     // cover. Point DATA_SOURCE at MongoDB to get the real Cloudinary links.
     async getCoverPhotos() {
@@ -113,6 +170,12 @@ export async function createMemoryRepository(config) {
 
     async getDailyLimit() {
       return config.ai.defaultDailyLimit;
+    },
+
+    // Same shape as the MongoDB source returns, so /health answers the same way
+    // whichever source is running.
+    async limitInfo() {
+      return { limit: config.ai.defaultDailyLimit, source: 'AI_DEFAULT_DAILY_LIMIT', docCount: 0 };
     },
 
     async getUsage(userId, dayKey) {

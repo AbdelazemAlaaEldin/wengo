@@ -95,6 +95,40 @@ export const showOutingCardsDeclaration = {
   },
 };
 
+export const searchItinerariesDeclaration = {
+  name: 'searchItineraries',
+  description:
+    'Search the full-day itineraries: whole days other Wengo users planned, each with a title, a total cost, and '
+    + 'the stops in order with a time and a cost each. Use it when the user wants to spend a whole day somewhere, '
+    + 'asks what there is to do for a day, or asks for a plan. Do not use it for a question about one place: that '
+    + 'is searchOutings. Returns the matching plans with their ordered stops. If it returns nothing, the app has no '
+    + 'plan that fits.',
+  parameters: {
+    type: 'OBJECT',
+    properties: {
+      city: {
+        type: 'STRING',
+        description: 'Governorate: Cairo, Giza, Alexandria or Beni Suef. Leave empty to search every city.',
+      },
+      keyword: {
+        type: 'STRING',
+        description:
+          'Words to look for in the plan title or in one of its stops (for example "sea" or "قلعة"). The search '
+          + 'matches Arabic and English text, so pass the words in the user\'s own language.',
+      },
+      maxTotalCost: {
+        type: 'NUMBER',
+        description: 'The most the whole day may cost for one person, in whole Egyptian pounds.',
+      },
+      limit: {
+        type: 'INTEGER',
+        description: 'How many plans to return, 1 to 5. Default 3.',
+      },
+    },
+    required: [],
+  },
+};
+
 function cleanNumber(value) {
   if (value === undefined || value === null || value === '') return null;
   const n = Number(value);
@@ -147,9 +181,58 @@ export function createToolRunner({ repo, maxResults = 10 }) {
       };
     }
 
+    if (name === searchItinerariesDeclaration.name) {
+      const cityName = args.city ? canonicalCityName(args.city) : null;
+      if (args.city && !cityName) {
+        return {
+          payload: {
+            error: `No city called "${args.city}". The app has ${CITY_NAMES.slice(0, -1).join(', ')} and ${CITY_NAMES[CITY_NAMES.length - 1]}.`,
+            itineraries: [],
+          },
+          cards: [],
+        };
+      }
+
+      const limit = Math.min(Math.max(Math.trunc(cleanNumber(args.limit) ?? 3), 1), maxResults);
+      const filters = {
+        cityName,
+        keyword: typeof args.keyword === 'string' ? args.keyword.trim() || null : null,
+        maxTotalCost: cleanNumber(args.maxTotalCost),
+        limit,
+      };
+
+      const plans = await repo.searchItineraries(filters);
+      const cityNames = await repo.cityNamesById();
+
+      return {
+        payload: {
+          count: plans.length,
+          filters: Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null && v !== '')),
+          itineraries: plans.map((plan) => ({
+            itineraryId: plan.itineraryId,
+            title: plan.title,
+            city: cityLabel(cityNames.get(String(plan.cityId)), language),
+            totalCost: plan.totalCost,
+            stopCount: plan.steps.length,
+            steps: plan.steps.map((step) => ({
+              order: step.stepOrder,
+              place: step.placeName,
+              time: step.visitTime,
+              cost: step.cost,
+              description: step.description,
+            })),
+          })),
+          next: plans.length
+            ? 'Describe the plan in the reply as an ordered list of its stops. Do not call showOutingCards for an itinerary.'
+            : undefined,
+        },
+        cards: [],
+      };
+    }
+
     if (name !== searchOutingsDeclaration.name) {
       return {
-        payload: { error: `Unknown tool "${name}". The tools are ${searchOutingsDeclaration.name} and ${showOutingCardsDeclaration.name}.` },
+        payload: { error: `Unknown tool "${name}". The tools are ${searchOutingsDeclaration.name}, ${searchItinerariesDeclaration.name} and ${showOutingCardsDeclaration.name}.` },
         cards: [],
       };
     }

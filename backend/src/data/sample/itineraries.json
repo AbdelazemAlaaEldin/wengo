@@ -1,0 +1,616 @@
+{
+  "itineraries": [
+    {
+      "itineraryId": "0b0000000000000000000001",
+      "authorId": "010000000000000000000001",
+      "cityId": "030000000000000000000001",
+      "title": "A day in Alexandria: citadel, library, beach",
+      "totalCost": 550,
+      "datePosted": "2026-10-30T19:20:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000002",
+      "authorId": "010000000000000000000002",
+      "cityId": "030000000000000000000001",
+      "title": "متحف وقصر ومقابر في يوم",
+      "totalCost": 430,
+      "datePosted": "2026-11-04T20:10:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000003",
+      "authorId": "010000000000000000000006",
+      "cityId": "030000000000000000000001",
+      "title": "يوم مع العيال في المنتزه والمعمورة",
+      "totalCost": 531,
+      "datePosted": "2026-11-09T18:45:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000004",
+      "authorId": "010000000000000000000003",
+      "cityId": "030000000000000000000001",
+      "title": "Museums and the Roman theatre",
+      "totalCost": 449,
+      "datePosted": "2026-10-24T17:05:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000005",
+      "authorId": "010000000000000000000004",
+      "cityId": "030000000000000000000001",
+      "title": "A seafood day: Fish Market and Balbaa",
+      "totalCost": 808,
+      "datePosted": "2026-11-12T21:15:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000006",
+      "authorId": "010000000000000000000002",
+      "cityId": "030000000000000000000001",
+      "title": "قهوة وحلويات في محطة الرمل",
+      "totalCost": 310,
+      "datePosted": "2026-11-16T19:40:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000007",
+      "authorId": "010000000000000000000005",
+      "cityId": "030000000000000000000001",
+      "title": "Malls and games with the kids",
+      "totalCost": 588,
+      "datePosted": "2026-11-20T18:20:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000008",
+      "authorId": "010000000000000000000006",
+      "cityId": "030000000000000000000001",
+      "title": "الآثار الرومانية في إسكندرية",
+      "totalCost": 265,
+      "datePosted": "2026-10-27T19:15:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000009",
+      "authorId": "010000000000000000000007",
+      "cityId": "030000000000000000000001",
+      "title": "A cheap day in Alexandria",
+      "totalCost": 281,
+      "datePosted": "2026-11-23T21:40:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000010",
+      "authorId": "010000000000000000000008",
+      "cityId": "030000000000000000000001",
+      "title": "Cinema night at City Centre",
+      "totalCost": 524,
+      "datePosted": "2026-11-25T19:10:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000011",
+      "authorId": "010000000000000000000002",
+      "cityId": "030000000000000000000001",
+      "title": "المكتبة والمجوهرات",
+      "totalCost": 270,
+      "datePosted": "2026-11-27T20:35:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000012",
+      "authorId": "010000000000000000000001",
+      "cityId": "030000000000000000000001",
+      "title": "Beaches of the east: Mamoura and Kouta",
+      "totalCost": 622,
+      "datePosted": "2026-11-28T21:05:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000013",
+      "authorId": "010000000000000000000009",
+      "cityId": "030000000000000000000002",
+      "title": "يوم في بني سويف: ميدوم وإهناسيا",
+      "totalCost": 330,
+      "datePosted": "2026-11-02T18:20:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000014",
+      "authorId": "010000000000000000000011",
+      "cityId": "030000000000000000000002",
+      "title": "Meidum in the morning, the corniche at night",
+      "totalCost": 260,
+      "datePosted": "2026-11-06T19:55:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000015",
+      "authorId": "010000000000000000000012",
+      "cityId": "030000000000000000000002",
+      "title": "A family day in Beni Suef",
+      "totalCost": 290,
+      "datePosted": "2026-11-10T20:25:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000016",
+      "authorId": "010000000000000000000010",
+      "cityId": "030000000000000000000002",
+      "title": "الكهف والدير في يوم",
+      "totalCost": 282,
+      "datePosted": "2026-11-14T18:55:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000017",
+      "authorId": "010000000000000000000011",
+      "cityId": "030000000000000000000002",
+      "title": "A museum and a mosque",
+      "totalCost": 110,
+      "datePosted": "2026-11-18T17:35:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000018",
+      "authorId": "010000000000000000000009",
+      "cityId": "030000000000000000000002",
+      "title": "حدائق بني سويف",
+      "totalCost": 200,
+      "datePosted": "2026-11-21T20:00:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000019",
+      "authorId": "010000000000000000000012",
+      "cityId": "030000000000000000000002",
+      "title": "Mall day with the kids",
+      "totalCost": 330,
+      "datePosted": "2026-11-24T19:30:00Z"
+    },
+    {
+      "itineraryId": "0b0000000000000000000020",
+      "authorId": "010000000000000000000010",
+      "cityId": "030000000000000000000002",
+      "title": "أكل على النيل",
+      "totalCost": 430,
+      "datePosted": "2026-11-26T21:10:00Z"
+    }
+  ],
+  "itinerarySteps": [
+    {
+      "stepId": "0c0000000000000000000001",
+      "itineraryId": "0b0000000000000000000001",
+      "stepOrder": 1,
+      "placeName": "Qaitbay Citadel",
+      "visitTime": "09:30",
+      "cost": 170,
+      "description": "The fort and the sea wall"
+    },
+    {
+      "stepId": "0c0000000000000000000002",
+      "itineraryId": "0b0000000000000000000001",
+      "stepOrder": 2,
+      "placeName": "مكتبة الإسكندرية",
+      "visitTime": "12:30",
+      "cost": 170,
+      "description": "المكتبة والمتاحف اللي جواها"
+    },
+    {
+      "stepId": "0c0000000000000000000003",
+      "itineraryId": "0b0000000000000000000001",
+      "stepOrder": 3,
+      "placeName": "Mamoura Beach",
+      "visitTime": "15:30",
+      "cost": 210,
+      "description": "Beach chairs and a swim"
+    },
+    {
+      "stepId": "0c0000000000000000000004",
+      "itineraryId": "0b0000000000000000000002",
+      "stepOrder": 1,
+      "placeName": "Catacombs of Kom El Shoqafa",
+      "visitTime": "09:30",
+      "cost": 100,
+      "description": "نزلة تحت الأرض للمقابر"
+    },
+    {
+      "stepId": "0c0000000000000000000005",
+      "itineraryId": "0b0000000000000000000002",
+      "stepOrder": 2,
+      "placeName": "Graeco-Roman Museum",
+      "visitTime": "12:30",
+      "cost": 230,
+      "description": "المتحف دور دور"
+    },
+    {
+      "stepId": "0c0000000000000000000006",
+      "itineraryId": "0b0000000000000000000002",
+      "stepOrder": 3,
+      "placeName": "متحف المجوهرات الملكية",
+      "visitTime": "15:30",
+      "cost": 100,
+      "description": "القصر والمجوهرات"
+    },
+    {
+      "stepId": "0c0000000000000000000007",
+      "itineraryId": "0b0000000000000000000003",
+      "stepOrder": 1,
+      "placeName": "Montaza Gardens",
+      "visitTime": "09:30",
+      "cost": 116,
+      "description": "الحدائق وأماكن لعب العيال"
+    },
+    {
+      "stepId": "0c0000000000000000000008",
+      "itineraryId": "0b0000000000000000000003",
+      "stepOrder": 2,
+      "placeName": "Mamoura Beach",
+      "visitTime": "12:30",
+      "cost": 210,
+      "description": "كراسي البحر والعوم"
+    },
+    {
+      "stepId": "0c0000000000000000000009",
+      "itineraryId": "0b0000000000000000000003",
+      "stepOrder": 3,
+      "placeName": "Kouta Park",
+      "visitTime": "15:30",
+      "cost": 205,
+      "description": "الألعاب بالليل"
+    },
+    {
+      "stepId": "0c0000000000000000000010",
+      "itineraryId": "0b0000000000000000000004",
+      "stepOrder": 1,
+      "placeName": "المسرح الروماني",
+      "visitTime": "09:30",
+      "cost": 85,
+      "description": "المسرح الروماني، ساعة وكفاية"
+    },
+    {
+      "stepId": "0c0000000000000000000011",
+      "itineraryId": "0b0000000000000000000004",
+      "stepOrder": 2,
+      "placeName": "Graeco-Roman Museum",
+      "visitTime": "12:30",
+      "cost": 230,
+      "description": "The museum, floor by floor"
+    },
+    {
+      "stepId": "0c0000000000000000000012",
+      "itineraryId": "0b0000000000000000000004",
+      "stepOrder": 3,
+      "placeName": "Alexandria National Museum",
+      "visitTime": "15:30",
+      "cost": 134,
+      "description": "Three floors of the city's history"
+    },
+    {
+      "stepId": "0c0000000000000000000013",
+      "itineraryId": "0b0000000000000000000005",
+      "stepOrder": 1,
+      "placeName": "فيش ماركت",
+      "visitTime": "09:30",
+      "cost": 434,
+      "description": "غدا سمك على البحر"
+    },
+    {
+      "stepId": "0c0000000000000000000014",
+      "itineraryId": "0b0000000000000000000005",
+      "stepOrder": 2,
+      "placeName": "Balbaa Village",
+      "visitTime": "12:30",
+      "cost": 374,
+      "description": "Family lunch of grills"
+    },
+    {
+      "stepId": "0c0000000000000000000015",
+      "itineraryId": "0b0000000000000000000006",
+      "stepOrder": 1,
+      "placeName": "تريانون",
+      "visitTime": "09:30",
+      "cost": 180,
+      "description": "قهوة وحلويات"
+    },
+    {
+      "stepId": "0c0000000000000000000016",
+      "itineraryId": "0b0000000000000000000006",
+      "stepOrder": 2,
+      "placeName": "Délices",
+      "visitTime": "12:30",
+      "cost": 130,
+      "description": "فطار وقهوة"
+    },
+    {
+      "stepId": "0c0000000000000000000017",
+      "itineraryId": "0b0000000000000000000007",
+      "stepOrder": 1,
+      "placeName": "Green Plaza Mall",
+      "visitTime": "09:30",
+      "cost": 184,
+      "description": "Shops and the food court"
+    },
+    {
+      "stepId": "0c0000000000000000000018",
+      "itineraryId": "0b0000000000000000000007",
+      "stepOrder": 2,
+      "placeName": "ماجيك بلانيت",
+      "visitTime": "12:30",
+      "cost": 220,
+      "description": "ألعاب العيال"
+    },
+    {
+      "stepId": "0c0000000000000000000019",
+      "itineraryId": "0b0000000000000000000007",
+      "stepOrder": 3,
+      "placeName": "AirZone",
+      "visitTime": "15:30",
+      "cost": 184,
+      "description": "Trampoline hour"
+    },
+    {
+      "stepId": "0c0000000000000000000020",
+      "itineraryId": "0b0000000000000000000008",
+      "stepOrder": 1,
+      "placeName": "Catacombs of Kom El Shoqafa",
+      "visitTime": "09:30",
+      "cost": 100,
+      "description": "نزلة تحت الأرض للمقابر"
+    },
+    {
+      "stepId": "0c0000000000000000000021",
+      "itineraryId": "0b0000000000000000000008",
+      "stepOrder": 2,
+      "placeName": "Pompey's Pillar",
+      "visitTime": "12:30",
+      "cost": 80,
+      "description": "العمود وبقايا المعبد"
+    },
+    {
+      "stepId": "0c0000000000000000000022",
+      "itineraryId": "0b0000000000000000000008",
+      "stepOrder": 3,
+      "placeName": "المسرح الروماني",
+      "visitTime": "15:30",
+      "cost": 85,
+      "description": "المسرح الروماني، ساعة وكفاية"
+    },
+    {
+      "stepId": "0c0000000000000000000023",
+      "itineraryId": "0b0000000000000000000009",
+      "stepOrder": 1,
+      "placeName": "Pompey's Pillar",
+      "visitTime": "09:30",
+      "cost": 80,
+      "description": "The column and the Serapeum ruins"
+    },
+    {
+      "stepId": "0c0000000000000000000024",
+      "itineraryId": "0b0000000000000000000009",
+      "stepOrder": 2,
+      "placeName": "المسرح الروماني",
+      "visitTime": "12:30",
+      "cost": 85,
+      "description": "المسرح الروماني، ساعة وكفاية"
+    },
+    {
+      "stepId": "0c0000000000000000000025",
+      "itineraryId": "0b0000000000000000000009",
+      "stepOrder": 3,
+      "placeName": "Montaza Gardens",
+      "visitTime": "15:30",
+      "cost": 116,
+      "description": "The gardens and the playground"
+    },
+    {
+      "stepId": "0c0000000000000000000026",
+      "itineraryId": "0b0000000000000000000010",
+      "stepOrder": 1,
+      "placeName": "City Centre Alexandria",
+      "visitTime": "09:30",
+      "cost": 340,
+      "description": "A film and dinner"
+    },
+    {
+      "stepId": "0c0000000000000000000027",
+      "itineraryId": "0b0000000000000000000010",
+      "stepOrder": 2,
+      "placeName": "Green Plaza Mall",
+      "visitTime": "12:30",
+      "cost": 184,
+      "description": "Shops and the food court"
+    },
+    {
+      "stepId": "0c0000000000000000000028",
+      "itineraryId": "0b0000000000000000000011",
+      "stepOrder": 1,
+      "placeName": "مكتبة الإسكندرية",
+      "visitTime": "09:30",
+      "cost": 170,
+      "description": "المكتبة والمتاحف اللي جواها"
+    },
+    {
+      "stepId": "0c0000000000000000000029",
+      "itineraryId": "0b0000000000000000000011",
+      "stepOrder": 2,
+      "placeName": "متحف المجوهرات الملكية",
+      "visitTime": "12:30",
+      "cost": 100,
+      "description": "القصر والمجوهرات"
+    },
+    {
+      "stepId": "0c0000000000000000000030",
+      "itineraryId": "0b0000000000000000000012",
+      "stepOrder": 1,
+      "placeName": "Mamoura Beach",
+      "visitTime": "09:30",
+      "cost": 210,
+      "description": "Beach chairs and a swim"
+    },
+    {
+      "stepId": "0c0000000000000000000031",
+      "itineraryId": "0b0000000000000000000012",
+      "stepOrder": 2,
+      "placeName": "Kouta Park",
+      "visitTime": "12:30",
+      "cost": 205,
+      "description": "The rides at night"
+    },
+    {
+      "stepId": "0c0000000000000000000032",
+      "itineraryId": "0b0000000000000000000012",
+      "stepOrder": 3,
+      "placeName": "شاطئ ستانلي",
+      "visitTime": "15:30",
+      "cost": 207,
+      "description": "قعدة على البحر"
+    },
+    {
+      "stepId": "0c0000000000000000000033",
+      "itineraryId": "0b0000000000000000000013",
+      "stepOrder": 1,
+      "placeName": "Meidum Pyramid",
+      "visitTime": "09:30",
+      "cost": 170,
+      "description": "الهرم قبل الحر"
+    },
+    {
+      "stepId": "0c0000000000000000000034",
+      "itineraryId": "0b0000000000000000000013",
+      "stepOrder": 2,
+      "placeName": "Heracleopolis Magna",
+      "visitTime": "12:30",
+      "cost": 160,
+      "description": "الموقع وتاريخه"
+    },
+    {
+      "stepId": "0c0000000000000000000035",
+      "itineraryId": "0b0000000000000000000014",
+      "stepOrder": 1,
+      "placeName": "Meidum Pyramid",
+      "visitTime": "09:30",
+      "cost": 170,
+      "description": "The pyramid before the heat"
+    },
+    {
+      "stepId": "0c0000000000000000000036",
+      "itineraryId": "0b0000000000000000000014",
+      "stepOrder": 2,
+      "placeName": "Beni Suef Nile Corniche",
+      "visitTime": "12:30",
+      "cost": 90,
+      "description": "Walk and tea by the Nile"
+    },
+    {
+      "stepId": "0c0000000000000000000037",
+      "itineraryId": "0b0000000000000000000015",
+      "stepOrder": 1,
+      "placeName": "Beni Suef Nile Corniche",
+      "visitTime": "09:30",
+      "cost": 90,
+      "description": "Walk and tea by the Nile"
+    },
+    {
+      "stepId": "0c0000000000000000000038",
+      "itineraryId": "0b0000000000000000000015",
+      "stepOrder": 2,
+      "placeName": "حديقة النيل",
+      "visitTime": "12:30",
+      "cost": 95,
+      "description": "الحديقة والعيال"
+    },
+    {
+      "stepId": "0c0000000000000000000039",
+      "itineraryId": "0b0000000000000000000015",
+      "stepOrder": 3,
+      "placeName": "Beni Suef Zoo",
+      "visitTime": "15:30",
+      "cost": 105,
+      "description": "The animals and the play area"
+    },
+    {
+      "stepId": "0c0000000000000000000040",
+      "itineraryId": "0b0000000000000000000016",
+      "stepOrder": 1,
+      "placeName": "كهف وادي سنور",
+      "visitTime": "09:30",
+      "cost": 155,
+      "description": "الكهف والتكوينات"
+    },
+    {
+      "stepId": "0c0000000000000000000041",
+      "itineraryId": "0b0000000000000000000016",
+      "stepOrder": 2,
+      "placeName": "Virgin Mary Monastery",
+      "visitTime": "12:30",
+      "cost": 127,
+      "description": "الدير والكنيسة"
+    },
+    {
+      "stepId": "0c0000000000000000000042",
+      "itineraryId": "0b0000000000000000000017",
+      "stepOrder": 1,
+      "placeName": "متحف آثار بني سويف",
+      "visitTime": "09:30",
+      "cost": 80,
+      "description": "قاعات المتحف"
+    },
+    {
+      "stepId": "0c0000000000000000000043",
+      "itineraryId": "0b0000000000000000000017",
+      "stepOrder": 2,
+      "placeName": "مسجد السيدة حورية",
+      "visitTime": "12:30",
+      "cost": 30,
+      "description": "زيارة المسجد"
+    },
+    {
+      "stepId": "0c0000000000000000000044",
+      "itineraryId": "0b0000000000000000000018",
+      "stepOrder": 1,
+      "placeName": "Said Najjar Garden",
+      "visitTime": "09:30",
+      "cost": 75,
+      "description": "الحديقة وألعاب العيال"
+    },
+    {
+      "stepId": "0c0000000000000000000045",
+      "itineraryId": "0b0000000000000000000018",
+      "stepOrder": 2,
+      "placeName": "حديقة النيل",
+      "visitTime": "12:30",
+      "cost": 95,
+      "description": "الحديقة والعيال"
+    },
+    {
+      "stepId": "0c0000000000000000000046",
+      "itineraryId": "0b0000000000000000000018",
+      "stepOrder": 3,
+      "placeName": "Al Khaledeen Garden",
+      "visitTime": "15:30",
+      "cost": 30,
+      "description": "مشية في الحديقة"
+    },
+    {
+      "stepId": "0c0000000000000000000047",
+      "itineraryId": "0b0000000000000000000019",
+      "stepOrder": 1,
+      "placeName": "سيتي هب مول",
+      "visitTime": "09:30",
+      "cost": 170,
+      "description": "المحلات والمطاعم"
+    },
+    {
+      "stepId": "0c0000000000000000000048",
+      "itineraryId": "0b0000000000000000000019",
+      "stepOrder": 2,
+      "placeName": "Pluto Kids Area",
+      "visitTime": "12:30",
+      "cost": 160,
+      "description": "Soft play for an hour"
+    },
+    {
+      "stepId": "0c0000000000000000000049",
+      "itineraryId": "0b0000000000000000000020",
+      "stepOrder": 1,
+      "placeName": "لاميرا",
+      "visitTime": "09:30",
+      "cost": 230,
+      "description": "عشا على النيل"
+    },
+    {
+      "stepId": "0c0000000000000000000050",
+      "itineraryId": "0b0000000000000000000020",
+      "stepOrder": 2,
+      "placeName": "Branches Oriental",
+      "visitTime": "12:30",
+      "cost": 200,
+      "description": "غدا على الكورنيش"
+    }
+  ]
+}
