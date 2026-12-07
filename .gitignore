@@ -1,0 +1,12 @@
+node_modules/
+.env
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+split.py
+-all-files-.txt

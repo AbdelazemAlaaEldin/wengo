@@ -1,0 +1,12 @@
+[
+ {
+  "cityId": "030000000000000000000001",
+  "name": "Alexandria",
+  "isActive": true
+ },
+ {
+  "cityId": "030000000000000000000002",
+  "name": "Beni Suef",
+  "isActive": true
+ }
+]

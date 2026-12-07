@@ -1,0 +1,162 @@
+/**
+ * In-memory data source: the sample outings and cities from the project's test
+ * data, loaded from JSON. No database, no setup, so the project runs and the
+ * test passes on a fresh machine. Chats and the daily counter live in memory
+ * and disappear when the process stops.
+ *
+ * Same interface as mongoRepository.js, including the bilingual text fields:
+ * a sample row may carry nameEn/nameAr and the old rows carry placeName.
+ */
+
+import fs from 'node:fs';
+
+function readSample(name) {
+  return JSON.parse(fs.readFileSync(new URL(`./sample/${name}`, import.meta.url), 'utf8'));
+}
+
+export async function createMemoryRepository(config) {
+  const outings = readSample('outings.json');
+  const cities = readSample('cities.json');
+
+  const cityIdByName = new Map();
+  for (const city of cities) {
+    for (const name of [city.nameEn, city.nameAr, city.name]) {
+      if (name) cityIdByName.set(name, city.cityId);
+    }
+  }
+
+  const cityById = new Map(cities.map((city) => [city.cityId, {
+    nameEn: city.nameEn ?? city.name ?? null,
+    nameAr: city.nameAr ?? null,
+    name: city.name ?? null,
+  }]));
+
+  const TEXT_FIELDS = [
+    'nameEn', 'nameAr', 'placeName',
+    'titleEn', 'titleAr', 'title',
+    'areaEn', 'areaAr', 'area',
+    'descriptionEn', 'descriptionAr', 'description',
+    'reviewEn', 'reviewAr', 'review',
+  ];
+  const NAME_FIELDS = ['nameEn', 'nameAr', 'placeName'];
+
+  const chats = new Map();
+  const usage = new Map();
+  let chatSeq = 0;
+
+  const usageKey = (userId, dayKey) => `${userId}|${dayKey}`;
+
+  function hitsField(post, fields, needle) {
+    return fields.some((field) => {
+      const value = post[field];
+      return typeof value === 'string' && value.toLowerCase().includes(needle);
+    });
+  }
+
+  function keywordHits(post, needle) {
+    return hitsField(post, TEXT_FIELDS, needle);
+  }
+
+  function nameHits(post, needle) {
+    return hitsField(post, NAME_FIELDS, needle);
+  }
+
+  return {
+    mode: 'memory',
+
+    async close() {},
+
+    // Memory mode does not check the User collection; the id format is checked
+    // by the auth middleware and the real lookup happens against MongoDB.
+    async findUser() {
+      return null;
+    },
+
+    async cityNamesById() {
+      return new Map(cityById);
+    },
+
+    async searchOutings(filters = {}) {
+      const cityId = filters.cityName ? cityIdByName.get(filters.cityName) : null;
+      const keyword = filters.keyword?.toLowerCase() ?? null;
+
+      const rows = outings.filter((post) => {
+        if (cityId && post.cityId !== cityId) return false;
+        if (filters.vibes?.length && !filters.vibes.some((vibe) => (post.vibes ?? []).includes(vibe))) return false;
+        if (typeof filters.maxCostPerPerson === 'number' && post.costPerPerson > filters.maxCostPerPerson) return false;
+        if (typeof filters.maxTotalCost === 'number' && post.totalCost > filters.maxTotalCost) return false;
+        if (filters.kidFriendly === true && post.isKidFriendly !== true) return false;
+        if (typeof filters.minRating === 'number' && post.visitorsAverageRating < filters.minRating) return false;
+        if (keyword && !keywordHits(post, keyword)) return false;
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (keyword) {
+          const aName = nameHits(a, keyword) ? 1 : 0;
+          const bName = nameHits(b, keyword) ? 1 : 0;
+          if (aName !== bName) return bName - aName;
+        }
+        return (b.visitorsAverageRating - a.visitorsAverageRating)
+          || (b.ratingsCount - a.ratingsCount)
+          || (new Date(b.datePosted) - new Date(a.datePosted));
+      });
+
+      return rows.slice(0, filters.limit ?? 5);
+    },
+
+    // The bundled sample has no Photo documents, so cards come back with a null
+    // cover. Point DATA_SOURCE at MongoDB to get the real Cloudinary links.
+    async getCoverPhotos() {
+      return new Map();
+    },
+
+    async getDailyLimit() {
+      return config.ai.defaultDailyLimit;
+    },
+
+    async getUsage(userId, dayKey) {
+      return usage.get(usageKey(userId, dayKey)) ?? 0;
+    },
+
+    async incrementUsage(userId, dayKey) {
+      const key = usageKey(userId, dayKey);
+      const next = (usage.get(key) ?? 0) + 1;
+      usage.set(key, next);
+      return next;
+    },
+
+    async decrementUsage(userId, dayKey) {
+      const key = usageKey(userId, dayKey);
+      const next = Math.max((usage.get(key) ?? 0) - 1, 0);
+      usage.set(key, next);
+      return next;
+    },
+
+    async createChat(userId) {
+      chatSeq += 1;
+      const now = new Date();
+      const chat = {
+        chatId: `memory${String(chatSeq).padStart(18, '0')}`,
+        userId,
+        startedAt: now,
+        lastUsedAt: now,
+        messages: [],
+      };
+      chats.set(chat.chatId, chat);
+      return chat;
+    },
+
+    async getChat(chatId) {
+      return chats.get(chatId) ?? null;
+    },
+
+    async appendMessages(chatId, messages) {
+      const chat = chats.get(chatId);
+      if (!chat) return null;
+      chat.messages.push(...messages);
+      chat.lastUsedAt = new Date();
+      return chat;
+    },
+  };
+}
