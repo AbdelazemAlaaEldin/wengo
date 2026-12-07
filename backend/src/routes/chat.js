@@ -13,7 +13,9 @@ export function createChatRouter({ config, repo, client, runTool, systemPrompt }
   /**
    * POST /api/ai/chat
    * body: { message: string, chatId?: string }
-   * -> { chatId, reply, cards[], usage{used,limit,remaining}, model, dryRun }
+   * -> { chatId, reply, cards[], itineraries[], usage{used,limit,remaining}, model, dryRun }
+   * cards[]       place cards (from showOutingCards)
+   * itineraries[] day-plan cards (from searchItineraries), each with its stops
    */
   router.post('/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
@@ -84,6 +86,7 @@ export function createChatRouter({ config, repo, client, runTool, systemPrompt }
       chatId: chat.chatId,
       reply: turn.reply,
       cards: turn.cards,
+      itineraries: turn.itineraries ?? [],
       usage: { used, limit, remaining: Math.max(limit - used, 0) },
       model: client.model,
       dryRun: client.dryRun,

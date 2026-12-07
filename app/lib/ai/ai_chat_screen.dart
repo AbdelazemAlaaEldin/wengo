@@ -165,17 +165,22 @@ class _Header extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: <InlineSpan>[
-                      const TextSpan(
-                        text: 'Ask about places, costs and plans · ',
-                      ),
-                      TextSpan(
-                        text: '${usage.remaining}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: noneLeft ? WengoColors.red : WengoColors.navy,
+                      const TextSpan(text: 'Ask about places, costs and plans'),
+                      // No number until the backend has reported this user's own
+                      // usage: a placeholder here reads as a real limit.
+                      if (usage.isKnown) ...<InlineSpan>[
+                        const TextSpan(text: ' · '),
+                        TextSpan(
+                          text: '${usage.remaining}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: noneLeft
+                                ? WengoColors.red
+                                : WengoColors.navy,
+                          ),
                         ),
-                      ),
-                      const TextSpan(text: ' left today'),
+                        const TextSpan(text: ' left today'),
+                      ],
                     ],
                   ),
                   style: const TextStyle(

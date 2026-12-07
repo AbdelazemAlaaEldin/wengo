@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../ai_models.dart';
 import '../wengo_theme.dart';
+import 'itinerary_card_tile.dart';
 import 'outing_card_tile.dart';
 import 'wengo_mascot.dart';
 
 /// One message in the conversation: the user's bubble on the right, the
-/// assistant's bubble on the left with the character beside it, and the outing
-/// cards under an answer that found any.
+/// assistant's bubble on the left with the character beside it, then the day-plan
+/// cards and the outing cards under an answer that found any.
 class MessageBubble extends StatelessWidget {
   const MessageBubble({super.key, required this.message, this.onCardTap});
 
@@ -36,6 +37,14 @@ class MessageBubble extends StatelessWidget {
             Flexible(child: _Bubble(message: message)),
           ],
         ),
+        if (message.itineraries.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 10),
+          for (final ItineraryCard plan in message.itineraries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: ItineraryCardTile(plan: plan),
+            ),
+        ],
         if (message.cards.isNotEmpty) ...<Widget>[
           const SizedBox(height: 10),
           for (final OutingCard card in message.cards)

@@ -48,6 +48,7 @@ class AiChatController extends ChangeNotifier {
           role: ChatRole.assistant,
           text: response.reply,
           cards: response.cards,
+          itineraries: response.itineraries,
         ),
       );
       await _remember(text, response.reply);

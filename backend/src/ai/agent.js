@@ -66,6 +66,9 @@ export function toContents(messages = []) {
     }));
 }
 
+/** How many day-plan cards one reply may put on the screen. */
+const MAX_ITINERARY_CARDS = 3;
+
 function dedupeCards(cards, max) {
   const seen = new Set();
   const out = [];
@@ -73,6 +76,18 @@ function dedupeCards(cards, max) {
     if (seen.has(card.postId)) continue;
     seen.add(card.postId);
     out.push(card);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function dedupeItineraries(plans, max) {
+  const seen = new Set();
+  const out = [];
+  for (const plan of plans) {
+    if (seen.has(plan.itineraryId)) continue;
+    seen.add(plan.itineraryId);
+    out.push(plan);
     if (out.length >= max) break;
   }
   return out;
@@ -109,6 +124,7 @@ export async function runAssistantTurn({
   // is recommending, so a passing mention never puts a card on the screen.
   const state = { found: [], language };
   const shownCards = [];
+  const shownItineraries = [];
   const requests = [];
   let lastText = '';
   let cardRetryUsed = false;
@@ -125,11 +141,17 @@ export async function runAssistantTurn({
         return {
           reply: arabic ? 'مش هقدر أرد على السؤال ده.' : "I can't answer that one.",
           cards: [],
+          itineraries: [],
           requests,
           blocked: true,
         };
       }
-      return { reply: lastText || fallback, cards: dedupeCards(shownCards, config.ai.maxSearchResults), requests };
+      return {
+        reply: lastText || fallback,
+        cards: dedupeCards(shownCards, config.ai.maxSearchResults),
+        itineraries: dedupeItineraries(shownItineraries, MAX_ITINERARY_CARDS),
+        requests,
+      };
     }
 
     const parts = candidate.content?.parts ?? [];
@@ -149,10 +171,20 @@ export async function runAssistantTurn({
           contents.push({ role: 'user', parts: [{ text: CARD_RETRY_INSTRUCTION }] });
           continue;
         }
-        return { reply: stripCardSentences(reply) || fallback, cards: [], requests };
+        return {
+          reply: stripCardSentences(reply) || fallback,
+          cards: [],
+          itineraries: dedupeItineraries(shownItineraries, MAX_ITINERARY_CARDS),
+          requests,
+        };
       }
 
-      return { reply, cards: dedupeCards(shownCards, config.ai.maxSearchResults), requests };
+      return {
+        reply,
+        cards: dedupeCards(shownCards, config.ai.maxSearchResults),
+        itineraries: dedupeItineraries(shownItineraries, MAX_ITINERARY_CARDS),
+        requests,
+      };
     }
 
     // Echo the model turn exactly as it came (it can carry thought signatures).
@@ -160,13 +192,19 @@ export async function runAssistantTurn({
 
     const responses = [];
     for (const call of calls) {
-      const { payload, cards: found } = await runTool(call.name, call.args ?? {}, state);
+      const { payload, cards: found, itineraries: plans = [] } = await runTool(call.name, call.args ?? {}, state);
       if (found.length) shownCards.push(...found);
+      if (plans.length) shownItineraries.push(...plans);
       responses.push({ functionResponse: { name: call.name, response: payload } });
     }
     contents.push({ role: 'user', parts: responses });
   }
 
   // Ran out of tool rounds: answer with whatever text we have.
-  return { reply: lastText || fallback, cards: dedupeCards(shownCards, config.ai.maxSearchResults), requests };
+  return {
+    reply: lastText || fallback,
+    cards: dedupeCards(shownCards, config.ai.maxSearchResults),
+    itineraries: dedupeItineraries(shownItineraries, MAX_ITINERARY_CARDS),
+    requests,
+  };
 }

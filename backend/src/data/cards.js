@@ -89,3 +89,29 @@ export function toModelOuting(post, { cityName = null, language = 'en' } = {}) {
     review: review.slice(0, 240),
   };
 }
+
+/**
+ * An itinerary as the app shows it: a day-plan card.
+ *
+ * Itinerary and ItineraryStep have no per-language fields (Data Plan), so the
+ * title, the place names and the notes are passed through exactly as stored: an
+ * Arabic plan stays Arabic inside an English reply. Only the city name is
+ * bilingual, and it comes from City, not from the model.
+ */
+export function toItineraryCard(plan, { cityName = null } = {}) {
+  const steps = Array.isArray(plan?.steps) ? plan.steps : [];
+  return {
+    itineraryId: String(plan?.itineraryId ?? ''),
+    title: plan?.title ?? '',
+    city: cityName ?? null,
+    totalCost: plan?.totalCost ?? 0,
+    stopCount: steps.length,
+    steps: steps.map((step) => ({
+      order: step.stepOrder,
+      place: step.placeName ?? '',
+      time: step.visitTime ?? '',
+      cost: step.cost ?? 0,
+      description: step.description ?? '',
+    })),
+  };
+}

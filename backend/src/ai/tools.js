@@ -14,7 +14,7 @@
  */
 
 import { canonicalCityName, CITY_NAMES, cityLabel } from '../data/cities.js';
-import { toCard, toModelOuting } from '../data/cards.js';
+import { toCard, toItineraryCard, toModelOuting } from '../data/cards.js';
 
 export const VIBES = [
   'Chill', 'Lively', 'Romantic', 'Adventure', 'Nature', 'Historic', 'Foodie',
@@ -147,11 +147,14 @@ function cleanVibes(value) {
 /**
  * Runs one tool call for one reply.
  *
- * Two tools:
- *   searchOutings   - reads the OutingPost collection. Its result goes back to
- *                     the model; it never puts a card on the screen.
- *   showOutingCards - the model names the postIds it is actually recommending,
- *                     and exactly those become the cards under the reply.
+ * Three tools:
+ *   searchOutings      - reads the OutingPost collection. Its result goes back to
+ *                        the model; it never puts a card on the screen.
+ *   showOutingCards    - the model names the postIds it is actually recommending,
+ *                        and exactly those become the cards under the reply.
+ *   searchItineraries  - reads Itinerary and ItineraryStep. The plans go back to
+ *                        the model and come out again as `itineraries`, which the
+ *                        app draws as day-plan cards.
  *
  * `state` is the reply's memory: it holds the outings found so far, so an id the
  * model invents - or one from an earlier reply - can never produce a card.
@@ -203,15 +206,17 @@ export function createToolRunner({ repo, maxResults = 10 }) {
 
       const plans = await repo.searchItineraries(filters);
       const cityNames = await repo.cityNamesById();
+      const cityOf = (plan) => cityLabel(cityNames.get(String(plan.cityId)), language);
 
       return {
         payload: {
           count: plans.length,
           filters: Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null && v !== '')),
+          // The model reads this copy; the app draws the `itineraries` below.
           itineraries: plans.map((plan) => ({
             itineraryId: plan.itineraryId,
             title: plan.title,
-            city: cityLabel(cityNames.get(String(plan.cityId)), language),
+            city: cityOf(plan),
             totalCost: plan.totalCost,
             stopCount: plan.steps.length,
             steps: plan.steps.map((step) => ({
@@ -223,10 +228,14 @@ export function createToolRunner({ repo, maxResults = 10 }) {
             })),
           })),
           next: plans.length
-            ? 'Describe the plan in the reply as an ordered list of its stops. Do not call showOutingCards for an itinerary.'
+            ? 'The app draws this plan as a card under your reply, with every stop, its time and its cost already in it, '
+              + 'so keep the reply to one or two lines: the plan title and the total. Do not list the stops again. '
+              + 'Do not call showOutingCards for an itinerary.'
             : undefined,
         },
         cards: [],
+        // The same plans, shaped for the app: the card under the reply.
+        itineraries: plans.map((plan) => toItineraryCard(plan, { cityName: cityOf(plan) })),
       };
     }
 
