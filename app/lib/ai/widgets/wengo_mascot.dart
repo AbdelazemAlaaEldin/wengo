@@ -100,19 +100,19 @@ class _MascotPainter extends CustomPainter {
 
     // Pin body.
     final Path pin = Path()
-      ..moveTo(s * 0.50, s * 0.82)
-      ..cubicTo(s * 0.38, s * 0.68, s * 0.24, s * 0.56, s * 0.24, s * 0.40)
+      ..moveTo(s * 0.50, s * 0.78)
+      ..cubicTo(s * 0.42, s * 0.70, s * 0.23, s * 0.58, s * 0.23, s * 0.40)
       ..arcToPoint(
-        Offset(s * 0.76, s * 0.40),
-        radius: Radius.circular(s * 0.26),
+        Offset(s * 0.77, s * 0.40),
+        radius: Radius.circular(s * 0.27),
         clockwise: true,
       )
-      ..cubicTo(s * 0.76, s * 0.56, s * 0.62, s * 0.68, s * 0.50, s * 0.82)
+      ..cubicTo(s * 0.77, s * 0.58, s * 0.58, s * 0.70, s * 0.50, s * 0.78)
       ..close();
     canvas.drawPath(pin, orange);
 
     // Cream face.
-    canvas.drawCircle(Offset(s * 0.50, s * 0.40), s * 0.185, cream);
+    canvas.drawCircle(Offset(s * 0.50, s * 0.40), s * 0.195, cream);
 
     // Eyes, cheeks, smile.
     canvas.drawCircle(Offset(s * 0.44, s * 0.39), s * 0.022, navy);
@@ -134,11 +134,11 @@ class _MascotPainter extends CustomPainter {
 
     // Small folded map in left hand.
     canvas.save();
-    canvas.translate(s * 0.14, s * 0.66);
+    canvas.translate(s * 0.13, s * 0.64);
     canvas.rotate(-0.18);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(-s * 0.09, -s * 0.07, s * 0.18, s * 0.14),
+        Rect.fromLTWH(-s * 0.12, -s * 0.09, s * 0.24, s * 0.18),
         Radius.circular(s * 0.02),
       ),
       Paint()..color = Colors.white,
