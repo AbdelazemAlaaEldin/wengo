@@ -26503,7 +26503,7 @@ bi:function bi(a){this.a=a},
 kR:function kR(a){this.a=a},
 es:function es(a){this.a=a},
 ld:function ld(a){this.a=a},
-aS3(){return"http://localhost:3000"},
+aS3(){return"https://wengo-production.up.railway.app"},
 YG:function YG(a,b,c){this.a=a
 this.b=b
 this.c=c},
