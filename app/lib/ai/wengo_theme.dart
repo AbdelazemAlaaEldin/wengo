@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Wengo brand colours, taken from the app's existing screens: red and navy
+/// Wengo brand colours, taken from the app's existing screens: burnt orange/red and navy
 /// on cream. Light theme only.
 class WengoColors {
   const WengoColors._();
 
-  static const Color cream = Color(0xFFFBF4E8);
+  static const Color cream = Color(0xFFFFF7EC);
   static const Color creamDeep = Color(0xFFF2E5CF);
   static const Color line = Color(0xFFEBDCC3);
-  static const Color navy = Color(0xFF12203C);
-  static const Color red = Color(0xFFC8102E);
+  static const Color navy = Color(0xFF16294D);
+  static const Color red = Color(0xFFD9481C);
   static const Color redSoft = Color(0xFFFBEBEB);
   static const Color redLine = Color(0xFFF0CFD2);
   static const Color muted = Color(0xFF79819A);

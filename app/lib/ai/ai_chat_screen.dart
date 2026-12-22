@@ -155,54 +155,15 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: WengoColors.line),
-            ),
-            alignment: Alignment.center,
-            child: const WengoMascot(size: 30),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Text(
-                  'AI Guide',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: WengoColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      const TextSpan(
-                        text: 'Ask about places, costs and plans · ',
-                      ),
-                      TextSpan(
-                        text: '${usage.remaining}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: noneLeft ? WengoColors.red : WengoColors.navy,
-                        ),
-                      ),
-                      const TextSpan(text: ' left today'),
-                    ],
-                  ),
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: WengoColors.muted,
-                  ),
-                ),
-              ],
+          const Expanded(
+            child: Text(
+              'AI Guide',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: WengoColors.navy,
+              ),
             ),
           ),
           IconButton(
@@ -231,7 +192,7 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
         children: <Widget>[
-          const WengoMascot(size: 124, waving: true),
+          const WengoMascot(size: 150, waving: true),
           const SizedBox(height: 10),
           const Text(
             "Hi, I'm your AI Guide",
@@ -446,13 +407,13 @@ class _Composer extends StatelessWidget {
               ),
             ],
             child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: WengoColors.red,
                 shape: BoxShape.circle,
-                border: Border.all(color: WengoColors.red, width: 1.6),
               ),
-              child: const Icon(Icons.add, size: 20, color: WengoColors.red),
+              child: const Icon(Icons.add, size: 20, color: Colors.white),
             ),
           ),
           const SizedBox(width: 8),

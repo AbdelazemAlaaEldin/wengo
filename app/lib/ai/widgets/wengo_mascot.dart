@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../wengo_theme.dart';
 
-/// The assistant character, drawn with a CustomPainter so the app needs no
-/// image asset. Replace this file with the real mascot image when the design is
-/// final: everything else only uses `WengoMascot(size: ...)`.
+/// Wengo AI Guide mascot: burnt-orange location pin holding a small map,
+/// cream face, waving arm, little legs/shoes and sparkles. Drawn with
+/// CustomPainter so no image asset is needed.
 class WengoMascot extends StatelessWidget {
   const WengoMascot({super.key, this.size = 40, this.waving = false});
 
@@ -26,89 +26,134 @@ class _MascotPainter extends CustomPainter {
 
   final bool waving;
 
-  static const Color _shadow = Color(0x1A12203C);
-  static const Color _feet = Color(0xD912203C);
-
   @override
   void paint(Canvas canvas, Size size) {
     final double s = size.shortestSide;
+    final Paint orange = Paint()..color = WengoColors.red;
+    final Paint navy = Paint()..color = WengoColors.navy;
+    final Paint cream = Paint()..color = const Color(0xFFFFF3E2);
 
-    // Shadow under the character.
+    // Sparkles.
+    final Paint spark = Paint()..color = const Color(0xFFF2A93B);
+    for (final Offset c in <Offset>[
+      Offset(s * 0.16, s * 0.20),
+      Offset(s * 0.84, s * 0.14),
+      Offset(s * 0.90, s * 0.34),
+    ]) {
+      final Path star = Path()
+        ..moveTo(c.dx, c.dy - s * 0.045)
+        ..lineTo(c.dx + s * 0.014, c.dy - s * 0.014)
+        ..lineTo(c.dx + s * 0.045, c.dy)
+        ..lineTo(c.dx + s * 0.014, c.dy + s * 0.014)
+        ..lineTo(c.dx, c.dy + s * 0.045)
+        ..lineTo(c.dx - s * 0.014, c.dy + s * 0.014)
+        ..lineTo(c.dx - s * 0.045, c.dy)
+        ..lineTo(c.dx - s * 0.014, c.dy - s * 0.014)
+        ..close();
+      canvas.drawPath(star, spark);
+    }
+
+    // Shadow.
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(s * 0.50, s * 0.91),
-        width: s * 0.48,
-        height: s * 0.09,
+        center: Offset(s * 0.50, s * 0.94),
+        width: s * 0.42,
+        height: s * 0.07,
       ),
-      Paint()..color = _shadow,
+      Paint()..color = const Color(0x1A16294D),
     );
 
-    // Body: a soft rounded blob.
-    final Paint body = Paint()..color = WengoColors.red;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(s * 0.20, s * 0.12, s * 0.60, s * 0.64),
-        Radius.circular(s * 0.30),
-      ),
-      body,
-    );
-
-    // Arms.
-    final Paint arm = Paint()
+    // Legs and shoes.
+    final Paint leg = Paint()
       ..color = WengoColors.red
-      ..strokeWidth = s * 0.075
+      ..strokeWidth = s * 0.045
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    canvas.drawLine(
-      Offset(s * 0.235, s * 0.50),
-      Offset(s * 0.115, s * 0.40),
-      arm,
+    canvas.drawLine(Offset(s * 0.43, s * 0.78), Offset(s * 0.41, s * 0.88), leg);
+    canvas.drawLine(Offset(s * 0.57, s * 0.78), Offset(s * 0.59, s * 0.88), leg);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(s * 0.40, s * 0.90), width: s * 0.15, height: s * 0.07),
+      orange,
     );
-    canvas.drawLine(
-      Offset(s * 0.765, s * 0.50),
-      waving ? Offset(s * 0.885, s * 0.22) : Offset(s * 0.885, s * 0.40),
-      arm,
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(s * 0.60, s * 0.90), width: s * 0.15, height: s * 0.07),
+      orange,
     );
 
-    // Eyes.
-    final Paint white = Paint()..color = Colors.white;
-    final Paint pupil = Paint()..color = WengoColors.navy;
-    canvas.drawCircle(Offset(s * 0.41, s * 0.43), s * 0.066, white);
-    canvas.drawCircle(Offset(s * 0.59, s * 0.43), s * 0.066, white);
-    canvas.drawCircle(Offset(s * 0.42, s * 0.44), s * 0.032, pupil);
-    canvas.drawCircle(Offset(s * 0.60, s * 0.44), s * 0.032, pupil);
+    // Arms: left holds map, right waves.
+    final Paint arm = Paint()
+      ..color = WengoColors.red
+      ..strokeWidth = s * 0.055
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(s * 0.30, s * 0.52), Offset(s * 0.17, s * 0.62), arm);
+    canvas.drawLine(
+      Offset(s * 0.70, s * 0.48),
+      waving ? Offset(s * 0.86, s * 0.30) : Offset(s * 0.84, s * 0.44),
+      arm,
+    );
+    canvas.drawCircle(
+      waving ? Offset(s * 0.87, s * 0.28) : Offset(s * 0.85, s * 0.43),
+      s * 0.035,
+      cream,
+    );
 
-    // Smile.
+    // Pin body.
+    final Path pin = Path()
+      ..moveTo(s * 0.50, s * 0.82)
+      ..cubicTo(s * 0.38, s * 0.68, s * 0.24, s * 0.56, s * 0.24, s * 0.40)
+      ..arcToPoint(
+        Offset(s * 0.76, s * 0.40),
+        radius: Radius.circular(s * 0.26),
+        clockwise: true,
+      )
+      ..cubicTo(s * 0.76, s * 0.56, s * 0.62, s * 0.68, s * 0.50, s * 0.82)
+      ..close();
+    canvas.drawPath(pin, orange);
+
+    // Cream face.
+    canvas.drawCircle(Offset(s * 0.50, s * 0.40), s * 0.185, cream);
+
+    // Eyes, cheeks, smile.
+    canvas.drawCircle(Offset(s * 0.44, s * 0.39), s * 0.022, navy);
+    canvas.drawCircle(Offset(s * 0.56, s * 0.39), s * 0.022, navy);
+    final Paint cheek = Paint()..color = const Color(0xFFF3B49B);
+    canvas.drawCircle(Offset(s * 0.395, s * 0.45), s * 0.028, cheek);
+    canvas.drawCircle(Offset(s * 0.605, s * 0.45), s * 0.028, cheek);
     final Path smile = Path()
-      ..moveTo(s * 0.445, s * 0.555)
-      ..quadraticBezierTo(s * 0.50, s * 0.615, s * 0.555, s * 0.555);
+      ..moveTo(s * 0.455, s * 0.445)
+      ..quadraticBezierTo(s * 0.50, s * 0.495, s * 0.545, s * 0.445);
     canvas.drawPath(
       smile,
       Paint()
         ..color = WengoColors.navy
         ..style = PaintingStyle.stroke
-        ..strokeWidth = s * 0.028
+        ..strokeWidth = s * 0.02
         ..strokeCap = StrokeCap.round,
     );
 
-    // Feet.
-    final Paint feet = Paint()..color = _feet;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(s * 0.40, s * 0.79),
-        width: s * 0.16,
-        height: s * 0.10,
+    // Small folded map in left hand.
+    canvas.save();
+    canvas.translate(s * 0.14, s * 0.66);
+    canvas.rotate(-0.18);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-s * 0.09, -s * 0.07, s * 0.18, s * 0.14),
+        Radius.circular(s * 0.02),
       ),
-      feet,
+      Paint()..color = Colors.white,
     );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(s * 0.60, s * 0.79),
-        width: s * 0.16,
-        height: s * 0.10,
-      ),
-      feet,
-    );
+    final Paint route = Paint()
+      ..color = const Color(0xFF7FB069)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.016
+      ..strokeCap = StrokeCap.round;
+    final Path line = Path()
+      ..moveTo(-s * 0.06, s * 0.04)
+      ..quadraticBezierTo(-s * 0.01, -s * 0.04, s * 0.05, s * 0.01);
+    canvas.drawPath(line, route);
+    canvas.drawCircle(Offset(s * 0.055, s * 0.005), s * 0.018, orange);
+    canvas.restore();
   }
 
   @override
