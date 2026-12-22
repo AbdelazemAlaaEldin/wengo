@@ -79,7 +79,7 @@ export function createGeminiClient(config) {
         lastError = error;
         const retryable = error instanceof GeminiError && RETRYABLE.has(error.httpStatus);
         if (!retryable || attempt === 1) break;
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 600));
       }
     }
     throw lastError;

@@ -112,6 +112,9 @@ export async function runAssistantTurn({
     generationConfig: {
       temperature: config.gemini.temperature,
       maxOutputTokens: config.gemini.maxOutputTokens,
+      // Replies are short recommendations, not reasoning tasks: keep the
+      // model's thinking minimal so the first token comes back fast.
+      thinkingConfig: { thinkingLevel: 'low' },
     },
   };
 
@@ -190,13 +193,15 @@ export async function runAssistantTurn({
     // Echo the model turn exactly as it came (it can carry thought signatures).
     contents.push({ role: 'model', parts });
 
-    const responses = [];
-    for (const call of calls) {
-      const { payload, cards: found, itineraries: plans = [] } = await runTool(call.name, call.args ?? {}, state);
+    // Run the model's tool calls in parallel instead of one after another.
+    const results = await Promise.all(
+      calls.map((call) => runTool(call.name, call.args ?? {}, state)),
+    );
+    const responses = results.map(({ payload, cards: found, itineraries: plans = [] }, i) => {
       if (found.length) shownCards.push(...found);
       if (plans.length) shownItineraries.push(...plans);
-      responses.push({ functionResponse: { name: call.name, response: payload } });
-    }
+      return { functionResponse: { name: calls[i].name, response: payload } };
+    });
     contents.push({ role: 'user', parts: responses });
   }
 
