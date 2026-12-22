@@ -4,16 +4,19 @@ import 'ai_api.dart';
 import 'ai_chat_store.dart';
 import 'ai_models.dart';
 
-/// Holds the state of one AI Assistant session: the messages, the daily
+/// Holds the state of one AI Guide session: the messages, the daily
 /// counter, the current chatId, and whether the user hit today's limit.
 ///
 /// Plain ChangeNotifier, so it works with ListenableBuilder and needs no state
 /// management package.
 class AiChatController extends ChangeNotifier {
-  AiChatController({required this.api, AiChatStore? store})
+  AiChatController({required this.api, AiChatStore? store, this.isGuest = false})
     : store = store ?? AiChatStore();
 
   final AiApi api;
+
+  /// Guest is View only and cannot send messages.
+  final bool isGuest;
   final AiChatStore store;
 
   final List<ChatMessage> messages = <ChatMessage>[];
@@ -29,7 +32,7 @@ class AiChatController extends ChangeNotifier {
   /// Sends one message. Adds the user bubble immediately, then the answer.
   Future<void> send(String raw) async {
     final String text = raw.trim();
-    if (text.isEmpty || sending) return;
+    if (text.isEmpty || sending || isGuest) return;
 
     messages.add(ChatMessage(role: ChatRole.user, text: text));
     sending = true;
@@ -48,7 +51,6 @@ class AiChatController extends ChangeNotifier {
           role: ChatRole.assistant,
           text: response.reply,
           cards: response.cards,
-          itineraries: response.itineraries,
         ),
       );
       await _remember(text, response.reply);

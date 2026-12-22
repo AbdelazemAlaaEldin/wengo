@@ -7,10 +7,9 @@ import 'chat_history_screen.dart';
 import 'place_detail_screen.dart';
 import 'wengo_theme.dart';
 import 'widgets/message_bubble.dart';
-import 'widgets/suggestion_list.dart';
 import 'widgets/wengo_mascot.dart';
 
-/// The AI Assistant screen. One screen covers the three states:
+/// The AI Guide screen. One screen covers the three states:
 ///   - empty: greeting, TRY ASKING list, composer
 ///   - conversation: bubbles and outing cards
 ///   - limit: the daily-limit bubble and a locked composer
@@ -18,9 +17,12 @@ import 'widgets/wengo_mascot.dart';
 /// Usage:
 ///   AiChatScreen(api: AiApi(baseUrl: 'http://10.0.2.2:3000', userId: userId))
 class AiChatScreen extends StatefulWidget {
-  const AiChatScreen({super.key, required this.api});
+  const AiChatScreen({super.key, required this.api, this.isGuest = false});
 
   final AiApi api;
+
+  /// Guest mode is View only: the guide can be seen, never used.
+  final bool isGuest;
 
   @override
   State<AiChatScreen> createState() => _AiChatScreenState();
@@ -34,7 +36,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = AiChatController(api: widget.api);
+    _controller = AiChatController(api: widget.api, isGuest: widget.isGuest);
     _controller.addListener(_onControllerChanged);
   }
 
@@ -99,7 +101,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             _Header(usage: _controller.usage, onHistory: _openHistory),
             Expanded(
               child: _controller.isEmpty
-                  ? _EmptyState(onPick: _send)
+                  ? _EmptyState(onPick: widget.isGuest ? null : _send)
                   : _Conversation(
                       scroll: _scroll,
                       messages: _controller.messages,
@@ -110,7 +112,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             _Composer(
               input: _input,
               sending: _controller.sending,
-              limitReached: _controller.limitReached,
+              limitReached: _controller.limitReached || widget.isGuest,
               onSend: _send,
             ),
           ],
@@ -137,6 +139,23 @@ class _Header extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
+          GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: WengoColors.red,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.chevron_left,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Container(
             width: 40,
             height: 40,
@@ -154,7 +173,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 const Text(
-                  'AI Assistant',
+                  'AI Guide',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -165,22 +184,17 @@ class _Header extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: <InlineSpan>[
-                      const TextSpan(text: 'Ask about places, costs and plans'),
-                      // No number until the backend has reported this user's own
-                      // usage: a placeholder here reads as a real limit.
-                      if (usage.isKnown) ...<InlineSpan>[
-                        const TextSpan(text: ' · '),
-                        TextSpan(
-                          text: '${usage.remaining}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: noneLeft
-                                ? WengoColors.red
-                                : WengoColors.navy,
-                          ),
+                      const TextSpan(
+                        text: 'Ask about places, costs and plans · ',
+                      ),
+                      TextSpan(
+                        text: '${usage.remaining}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: noneLeft ? WengoColors.red : WengoColors.navy,
                         ),
-                        const TextSpan(text: ' left today'),
-                      ],
+                      ),
+                      const TextSpan(text: ' left today'),
                     ],
                   ),
                   style: const TextStyle(
@@ -209,7 +223,7 @@ class _Header extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onPick});
 
-  final ValueChanged<String> onPick;
+  final ValueChanged<String>? onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +234,7 @@ class _EmptyState extends StatelessWidget {
           const WengoMascot(size: 124, waving: true),
           const SizedBox(height: 10),
           const Text(
-            "Hi, I'm your AI Assistant",
+            "Hi, I'm your AI Guide",
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 17,
@@ -230,8 +244,8 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'I can help you find an outing that fits you, plan a full day, '
-            'and answer questions about any place in Alexandria or Beni Suef.',
+            'I can help you find outings, plan itineraries\n'
+            'and answer questions about places.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -257,7 +271,45 @@ class _EmptyState extends StatelessWidget {
               ),
             ],
           ),
-          SuggestionList(onSelected: (AiSuggestion s) => onPick(s.prompt)),
+          for (final (IconData, Color, String) item
+              in const <(IconData, Color, String)>[
+                (Icons.favorite_border, Color(0xFFF6D9D2),
+                    'Find a kid-friendly outing near me'),
+                (Icons.route_outlined, Color(0xFFDCE3F5),
+                    'Plan a one-day itinerary'),
+                (Icons.wb_sunny_outlined, Color(0xFFF7E8C3),
+                    'Best places to watch the sunset'),
+                (Icons.payments_outlined, Color(0xFFD8EDDC),
+                    'Outings under 200 EGP'),
+              ])
+            InkWell(
+              onTap: onPick == null ? null : () => onPick!(item.$3),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Row(
+                  children: <Widget>[
+                    CircleAvatar(
+                      radius: 15,
+                      backgroundColor: item.$2,
+                      child: Icon(item.$1, size: 16, color: WengoColors.red),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        item.$3,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: WengoColors.navy,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right,
+                        size: 18, color: Color(0xFFB7BCC9)),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -355,21 +407,52 @@ class _Composer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          IconButton(
-            onPressed: () {
+          PopupMenuButton<String>(
+            enabled: enabled,
+            offset: const Offset(0, -112),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            onSelected: (String choice) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                    'Sending photos to the assistant is not '
-                    'available in the backend yet.',
+                    choice == 'camera'
+                        ? 'Take a photo: photo sending is not available in the backend yet.'
+                        : 'Choose from gallery: photo sending is not available in the backend yet.',
                   ),
                 ),
               );
             },
-            icon: const Icon(Icons.add, size: 20),
-            color: WengoColors.red,
-            style: IconButton.styleFrom(
-              side: const BorderSide(color: WengoColors.red, width: 1.6),
+            itemBuilder: (BuildContext context) =>
+                const <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'camera',
+                child: Row(children: <Widget>[
+                  Icon(Icons.photo_camera_outlined,
+                      size: 18, color: WengoColors.red),
+                  SizedBox(width: 10),
+                  Text('Take a photo'),
+                ]),
+              ),
+              PopupMenuItem<String>(
+                value: 'gallery',
+                child: Row(children: <Widget>[
+                  Icon(Icons.photo_library_outlined,
+                      size: 18, color: WengoColors.red),
+                  SizedBox(width: 10),
+                  Text('Choose from gallery'),
+                ]),
+              ),
+            ],
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: WengoColors.red, width: 1.6),
+              ),
+              child: const Icon(Icons.add, size: 20, color: WengoColors.red),
             ),
           ),
           const SizedBox(width: 8),
